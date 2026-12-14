@@ -66,11 +66,11 @@ class BanditConfig:
                     LOG.error(err)
                     raise utils.ConfigError("Error parsing file.", config_file)
 
-            self.validate(config_file)
-
             # valid config must be a dict
             if not isinstance(self._config, dict):
                 raise utils.ConfigError("Error parsing file.", config_file)
+
+            self.validate(config_file)
 
             self.convert_legacy_config()
 
@@ -250,8 +250,14 @@ class BanditConfig:
                     raise utils.ConfigError(message.format(key), path)
 
         if "profiles" in self._config:
+            if not isinstance(self._config["profiles"], dict):
+                raise utils.ConfigError("Error parsing file.", path)
+
             legacy = True
             for profile in self._config["profiles"].values():
+                if not isinstance(profile, dict):
+                    raise utils.ConfigError("Error parsing file.", path)
+
                 inc = profile.get("include") or set()
                 exc = profile.get("exclude") or set()
 

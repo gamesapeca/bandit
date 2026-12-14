@@ -69,6 +69,31 @@ class TestInit(testtools.TestCase):
             utils.ConfigError, f.name, config.BanditConfig, f.name
         )
 
+    def test_yaml_non_mapping(self):
+        # A config whose root is not a mapping is rejected with
+        # ConfigError instead of crashing in validation.
+        for contents in ("", "null", "true", "42", "profiles", "- profiles"):
+            with self.subTest(contents=contents):
+                f = self.useFixture(TempFile(contents))
+                self.assertRaisesRegex(
+                    utils.ConfigError, f.name, config.BanditConfig, f.name
+                )
+
+    def test_yaml_profiles_non_mapping(self):
+        # A legacy "profiles" section that is not a mapping of
+        # mappings is rejected with ConfigError, not a crash.
+        for contents in ("profiles: 42", "profiles: [a]", "profiles: {a: 42}"):
+            with self.subTest(contents=contents):
+                f = self.useFixture(TempFile(contents))
+                self.assertRaisesRegex(
+                    utils.ConfigError, f.name, config.BanditConfig, f.name
+                )
+
+    def test_yaml_empty_mapping(self):
+        # An empty mapping is a valid config.
+        f = self.useFixture(TempFile("{}"))
+        self.assertEqual({}, config.BanditConfig(f.name).config)
+
 
 class TestGetOption(testtools.TestCase):
     def setUp(self):
