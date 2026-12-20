@@ -89,6 +89,27 @@ class TestInit(testtools.TestCase):
                     utils.ConfigError, f.name, config.BanditConfig, f.name
                 )
 
+    def test_yaml_blank_profile(self):
+        # A named profile with no value parses to None and is rejected
+        # with ConfigError instead of crashing in validation.
+        f = self.useFixture(TempFile("profiles:\n  ci:\n"))
+        self.assertRaisesRegex(
+            utils.ConfigError, f.name, config.BanditConfig, f.name
+        )
+
+    def test_yaml_empty_profile(self):
+        # A named profile with an empty mapping is a valid config.
+        f = self.useFixture(TempFile("profiles:\n  ci: {}\n"))
+        b_config = config.BanditConfig(f.name)
+        self.assertEqual(
+            {
+                "profiles": {
+                    "ci": {"blacklist": {}, "exclude": set(), "include": set()}
+                }
+            },
+            b_config.config,
+        )
+
     def test_yaml_empty_mapping(self):
         # An empty mapping is a valid config.
         f = self.useFixture(TempFile("{}"))
