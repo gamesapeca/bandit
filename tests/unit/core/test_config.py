@@ -110,6 +110,14 @@ class TestInit(testtools.TestCase):
             b_config.config,
         )
 
+    def test_yaml_bool_profile(self):
+        # A named profile with a Boolean value is rejected with
+        # ConfigError instead of crashing in validation.
+        f = self.useFixture(TempFile("profiles:\n  ci: false\n"))
+        self.assertRaisesRegex(
+            utils.ConfigError, f.name, config.BanditConfig, f.name
+        )
+
     def test_yaml_empty_mapping(self):
         # An empty mapping is a valid config.
         f = self.useFixture(TempFile("{}"))
